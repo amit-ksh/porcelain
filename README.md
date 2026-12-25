@@ -2,7 +2,9 @@
 
 **Heads-up poker against a man who can see your pulse.**
 
-![Ambrose, a porcelain Pierrot, beside the title](docs/title.png)
+[![Watch the demo: Ambrose leans in and says, Your eyes haven't moved once since that ace fell](docs/demo.jpg)](docs/demo.mp4)
+
+[Watch the demo](docs/demo.mp4) (1:45, with sound). It uses recorded test footage as the webcam, with real Presage readings and real AI decisions.
 
 Ambrose plays no-limit hold'em from behind a porcelain mask. Through your webcam, the [Presage SmartSpectra SDK](https://presagetech.com/docs/smartspectra-sdk) reads your real pulse, breathing, expression, blinks and stillness. A [Fireworks AI](https://fireworks.ai) reasoning model weighs those signals against the betting and decides what he does. You win by keeping your face, or by teaching him the wrong lesson about it.
 
@@ -105,6 +107,7 @@ Tested on one laptop (Core i5-13420H, Intel UHD graphics, Windows 11), with reco
 
 - All ten metrics arrived together. Face signals took about 30 ms, the pressure wave about 1.2 s and the pulse rate about 1.4 s.
 - Decisions took about 1 to 2 seconds, reasoning included. A spoken line took about 1.3 s, mostly hidden inside his thinking time.
+- With the same cards and the same bet, 12 runs each on hand-written readings, his median estimate that the player was weak was 42% for a calm body, 72% for a tense one, and 48% for the same tense body after four showdowns where it had meant a strong hand (`tools/reads.mjs`).
 - 16 automated tests cover the rules, the tells and whole matches played without a network.
 
 Not yet proven: a full match by a live person, a range of faces, glasses, beards and rooms, and whether these tells beat chance for any given player. Tell thresholds were set by judgement, not by a study.
@@ -115,6 +118,7 @@ Not yet proven: a full match by a live person, a range of faces, glasses, beards
 npm test
 node tools/shots.mjs 1440x810          # walk the game in Chrome and save screenshots (silent)
 node tools/bot.mjs 4                   # play four hands from the terminal
+node tools/reads.mjs                   # same cards, same bet, different body: does his mind change?
 ```
 
 `tools/probe.mjs`, `record.mjs`, `feed.mjs` and `load.mjs` run the SDK against your own footage in `captures/`, which is not included.
