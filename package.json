@@ -1,0 +1,24 @@
+{
+  "name": "porcelain-poker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Heads-up poker against an opponent who reads your real face and pulse. Built on the Presage SmartSpectra SDK and Fireworks AI.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@smartspectra/node-sdk": "^3.5.0",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

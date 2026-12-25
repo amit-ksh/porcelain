@@ -1,0 +1,4 @@
+// Dev: with the camera and room running, time the voice and watch the feed. Silent.
+import { quietBrowser } from './quiet.mjs';
+const { b, p } = await quietBrowser({ cam: true, viewport: { width: 1440, height: 810 } }); await p.goto('http://localhost:4646/'); await p.waitForSelector('[data-go=consent]'); await p.waitForTimeout(1500); await p.click('[data-go=consent]'); await p.click('[data-go=agree]'); await p.waitForSelector('[data-go=play]', { timeout: 70000 }); await p.click('[data-go=play]'); await p.waitForTimeout(9000);
+console.log('--- voice'); await p.evaluate(async () => { const ws = new Promise((r) => r()); await ws; for (let i = 0; i < 4; i++) { document.dispatchEvent(new Event('x')); window.dbg({ t: 'voice', pick: ['M5', 'M2', 'M3', 'M4'][i], test: true }); await new Promise((r) => setTimeout(r, 7000)); } }); await b.close();

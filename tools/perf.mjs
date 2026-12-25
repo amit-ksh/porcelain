@@ -1,0 +1,7 @@
+// Dev: where does frame time go with the camera running?
+import { quietBrowser } from './quiet.mjs';
+const { b, p } = await quietBrowser({ cam: true, viewport: { width: 1440, height: 810 } });
+await p.goto('http://localhost:4646/'); await p.waitForSelector('[data-go=consent]'); await p.waitForTimeout(2500);
+const m = (label) => p.evaluate(async (label) => { stage.quality = 1; stage.resize(); let cpu = 0; let n = 0; const f = stage.frame.bind(stage); stage.renderer.setAnimationLoop(() => { const t = performance.now(); f(); cpu += performance.now() - t; n++; stage.nextQ = 1e9; }); await new Promise((r) => setTimeout(r, 1000)); cpu = 0; n = 0; const t0 = performance.now(); await new Promise((r) => setTimeout(r, 4000)); return `${label}: ${((performance.now() - t0) / n).toFixed(1)} ms/frame, js ${(cpu / n).toFixed(1)} ms, faces ${stage.faceAt?.toFixed(1)}`; }, label).then(console.log);
+await m('title'); await p.click('[data-go=consent]'); await p.click('[data-go=agree]'); await p.waitForTimeout(9000); await m('cast + sdk'); await p.waitForSelector('[data-go=play]', { timeout: 60000 }); await p.click('[data-go=play]'); await p.waitForTimeout(6000);
+await m('play all'); await p.evaluate(() => { window.box = stage.selfBox; stage.selfBox = null; }); await m('no self mask'); await p.evaluate(() => { stage.renderer.shadowMap.autoUpdate = false; }); await m('frozen shadows'); await p.evaluate(() => { return [cam.fps, cam.kind]; }).then(console.log); await p.evaluate(() => state).catch(() => {}); await b.close();
