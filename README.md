@@ -2,9 +2,9 @@
 
 **Heads-up poker against a man who can see your pulse.**
 
-[![Watch the demo: Ambrose leans in and says, Your eyes haven't moved once since that ace fell](docs/demo.jpg)](docs/demo.mp4)
+[![Watch the demo: Ambrose leans in and says, Your eyes haven't moved once since that ace fell](docs/demo.jpg)](https://cdn.jsdelivr.net/gh/amit-ksh/porcelain@main/docs/demo.mp4)
 
-[Watch the demo](docs/demo.mp4) (1:45, with sound). It uses recorded test footage as the webcam, with real Presage readings and real AI decisions.
+[Watch the demo](https://cdn.jsdelivr.net/gh/amit-ksh/porcelain@main/docs/demo.mp4) (1:45, with sound). It uses recorded test footage as the webcam, with real Presage readings and real AI decisions.
 
 Ambrose plays no-limit hold'em from behind a porcelain mask. Through your webcam, the [Presage SmartSpectra SDK](https://presagetech.com/docs/smartspectra-sdk) reads your real pulse, breathing, expression, blinks and stillness. A [Fireworks AI](https://fireworks.ai) reasoning model weighs those signals against the betting and decides what he does. You win by keeping your face, or by teaching him the wrong lesson about it.
 
