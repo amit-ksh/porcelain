@@ -46,6 +46,7 @@ class Seat {
     if (m.t === 'watch') this.eye.start(m.mode === 'face' ? 'face' : 'full', m.telemetry === true);
     else if (m.t === 'unwatch') { this.watching = false; this.eye.stop(); } else if (m.t === 'calibrate') this.reader.startCalibration(Date.now());
     else if (m.t === 'calibrated') { const ok = !!this.reader.cal && this.reader.finishCalibration(); this.send({ t: 'cast', ok, hr: this.reader.base?.hr ? Math.round(this.reader.base.hr) : null }); }
+    else if (m.t === 'camera') console.log('[camera]', JSON.stringify(m).slice(12, 300)); // sizes, pace and exposure only
     else if (m.t === 'voice') { if (VOICES.includes(m.pick) || m.pick === 'browser') voice.pick = m.pick; if (m.test) voice.say('Good evening. Shall we play?').then((clip) => this.send({ t: 'say', line: 'Good evening. Shall we play?', mood: 'calm', gesture: 'nod', clip })); }
     else if (m.t === 'play') { this.match?.close(); this.match = new Match({ voice, send: (o) => this.send(o), reader: this.reader, sees: () => this.watching && !!this.reader.base }); this.match.run(); } else if (m.t === 'leave') { this.match?.close(); this.match = null; } else this.match?.input(m);
   }
