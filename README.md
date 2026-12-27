@@ -8,6 +8,10 @@
 
 Ambrose plays no-limit hold'em from behind a porcelain mask. Through your webcam, the [Presage SmartSpectra SDK](https://presagetech.com/docs/smartspectra-sdk) reads your real pulse, breathing, expression, blinks and stillness. A [Fireworks AI](https://fireworks.ai) reasoning model weighs those signals against the betting and decides what he does. You win by keeping your face, or by teaching him the wrong lesson about it.
 
+## Try it online
+
+**[porcelain.amit-ksh.workers.dev](https://porcelain.amit-ksh.workers.dev)** is the table without the camera: no install, no key. Ambrose can't see you there, so he plays the cards and your betting. To let him read your pulse, run the game on your own computer.
+
 ## Play it
 
 You need Node 20.12 or newer, Chrome or Edge, a webcam, and two keys: [Presage](https://physiology.presagetech.com/auth/register) (free) and [Fireworks](https://app.fireworks.ai).
@@ -97,7 +101,9 @@ table maths ──► Fireworks reasoning model ◄── his notebook on you
 | Microphone | Never used. |
 | Browser storage | Two settings: sound and voice. |
 
-The server accepts connections from this computer only, and API keys never reach the page. The camera is released when the match ends.
+The local server accepts connections from this computer only, and API keys never reach the page. The camera is released when the match ends.
+
+**The online table** has no camera and measures nothing about you. It runs on Cloudflare, and Fireworks AI receives the cards and the betting. To limit AI use, it counts calls per visitor under a scrambled code made from the IP address. The counts are wiped when a new day's play begins.
 
 This is a game. It is not a lie detector or a medical device, and a raised pulse proves nothing about anyone. Only play with people who have agreed to be on camera.
 
@@ -120,6 +126,8 @@ node tools/shots.mjs 1440x810          # walk the game in Chrome and save screen
 node tools/bot.mjs 4                   # play four hands from the terminal
 node tools/reads.mjs                   # same cards, same bet, different body: does his mind change?
 ```
+
+The online table lives in `cloud/`. To put up your own, run `npx wrangler deploy` in that folder, then `npx wrangler secret put FIREWORKS_API_KEY`.
 
 `tools/probe.mjs`, `record.mjs`, `feed.mjs` and `load.mjs` run the SDK against your own footage in `captures/`, which is not included.
 

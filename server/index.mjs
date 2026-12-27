@@ -47,7 +47,7 @@ class Seat {
     else if (m.t === 'unwatch') { this.watching = false; this.eye.stop(); } else if (m.t === 'calibrate') this.reader.startCalibration(Date.now());
     else if (m.t === 'calibrated') { const ok = !!this.reader.cal && this.reader.finishCalibration(); this.send({ t: 'cast', ok, hr: this.reader.base?.hr ? Math.round(this.reader.base.hr) : null }); }
     else if (m.t === 'voice') { if (VOICES.includes(m.pick) || m.pick === 'browser') voice.pick = m.pick; if (m.test) voice.say('Good evening. Shall we play?').then((clip) => this.send({ t: 'say', line: 'Good evening. Shall we play?', mood: 'calm', gesture: 'nod', clip })); }
-    else if (m.t === 'play') { this.match?.close(); this.match = new Match({ send: (o) => this.send(o), reader: this.reader, sees: () => this.watching && !!this.reader.base }); this.match.run(); } else if (m.t === 'leave') { this.match?.close(); this.match = null; } else this.match?.input(m);
+    else if (m.t === 'play') { this.match?.close(); this.match = new Match({ voice, send: (o) => this.send(o), reader: this.reader, sees: () => this.watching && !!this.reader.base }); this.match.run(); } else if (m.t === 'leave') { this.match?.close(); this.match = null; } else this.match?.input(m);
   }
   async close() { clearInterval(this.iv); this.match?.close(); this.watching = false; await this.eye.stop(); }
 }

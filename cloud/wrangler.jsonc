@@ -1,0 +1,11 @@
+{
+  "name": "porcelain",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "node cloud/build.mjs", "cwd": ".." },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/table"] },
+  "durable_objects": { "bindings": [{ "name": "TABLE", "class_name": "Table" }, { "name": "METER", "class_name": "Meter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Table", "Meter"] }],
+  "observability": { "enabled": true }
+}

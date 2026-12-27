@@ -3,15 +3,14 @@ import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { Hand, shuffledDeck, describe, names, name, STREETS } from './poker.mjs';
 import { odds, strength } from './odds.mjs';
 import * as mind from './mind.mjs';
-import { voice } from './voice.mjs';
 
 const BLINDS = [[10, 20], [15, 30], [25, 50], [40, 80], [60, 120], [100, 200]]; const PER_LEVEL = 5; const YOU = 0; const HIM = 1;
 export const START = 500;
 const STARE_MS = 5500;
 
 export class Match {
-  constructor({ send, reader, sees, speed = 1 }) {
-    Object.assign(this, { send, reader, sees, speed, stacks: [START, START], n: 0, button: randomInt(2), candles: 2, dark: null, alive: true, waiting: null, temper: 0 });
+  constructor({ send, reader, sees, speed = 1, voice = { say: async () => null } }) {
+    Object.assign(this, { send, reader, sees, speed, voice, stacks: [START, START], n: 0, button: randomInt(2), candles: 2, dark: null, alive: true, waiting: null, temper: 0 });
     this.book = { tells: {}, notes: [], said: [], right: 0, wrong: 0 }; this.stats = { tells: {}, fooled: 0, bluffs: 0, composure: [], best: null };
   }
   sleep(ms) { return new Promise((r) => { this.timer = setTimeout(r, ms * this.speed); }).then(() => { if (!this.alive) throw new Error('closed'); }); }
@@ -36,7 +35,7 @@ export class Match {
     try {
       while (this.stacks[0] > 0 && this.stacks[1] > 0) await this.playHand();
       const won = this.stacks[YOU] > 0; const common = Object.values(this.stats.tells).sort((a, b) => b.n - a.n).slice(0, 4).map((x) => `${x.label} (${x.n}x)`).join(', ');
-      this.send({ t: 'ending', won }); const bye = await mind.farewell({ hands: this.n, won, common }, this.book); const c = this.stats.composure; const clip = await voice.say(bye.line, won ? 'rattled' : 'calm');
+      this.send({ t: 'ending', won }); const bye = await mind.farewell({ hands: this.n, won, common }, this.book); const c = this.stats.composure; const clip = await this.voice.say(bye.line, won ? 'rattled' : 'calm');
       this.send({ t: 'over', won, ...bye, clip, hands: this.n, notes: this.book.notes.slice(-8), tells: Object.values(this.stats.tells).sort((a, b) => b.n - a.n).slice(0, 6), fooled: this.stats.fooled, bluffs: this.stats.bluffs, best: this.stats.best, right: this.book.right, wrong: this.book.wrong, composure: c.length ? Math.round(c.reduce((a, b) => a + b, 0) / c.length) : null });
     } catch (e) { if (this.alive) { console.error('[match]', e); this.send({ t: 'fault', message: 'The table hit a problem. Start a new game.' }); } }
   }
@@ -77,10 +76,10 @@ export class Match {
     const began = Date.now(); const s = this.situation(h); this.send({ t: 'think', on: true }); let line = ''; let asked = 0; const a = this.lastPlayer; const pressed = s.toCall > 0 && ['bet', 'raise'].includes(a?.type);
     const heavy = s.toCall >= (s.pot - s.toCall) * 0.45 || h.street >= 2 || a?.allIn;
     if (pressed && this.visible() && this.reader.base && this.stared < 2 && (heavy ? Math.random() < 0.9 : Math.random() < 0.3)) {
-      this.stared++; line = await mind.probe(s, this.report(), this.book); this.book.said.push(line); this.lastSaid = line; const clip = await voice.say(line, 'cold', 2600); if (!this.alive) throw new Error('closed'); if (this.visible()) { const ms = Math.max(STARE_MS, (clip?.sec || 0) * 1000 + 4000); this.mark('you questioned them'); this.send({ t: 'stare', on: true, ms: ms * this.speed, line, clip }); await this.sleep(ms); this.send({ t: 'stare', on: false }); s.tells = this.reader.tells; asked = Date.now(); }
+      this.stared++; line = await mind.probe(s, this.report(), this.book); this.book.said.push(line); this.lastSaid = line; const clip = await this.voice.say(line, 'cold', 2600); if (!this.alive) throw new Error('closed'); if (this.visible()) { const ms = Math.max(STARE_MS, (clip?.sec || 0) * 1000 + 4000); this.mark('you questioned them'); this.send({ t: 'stare', on: true, ms: ms * this.speed, line, clip }); await this.sleep(ms); this.send({ t: 'stare', on: false }); s.tells = this.reader.tells; asked = Date.now(); }
     }
     const rep = this.report(); const d = await mind.decide(s, rep, this.book, line); if (!this.alive) throw new Error('closed');
-    if (!s.toCall && d.action === 'check' && Math.random() < 0.6) d.line = ''; const speaking = voice.say(d.line, d.mood); // he finds the words while he is still thinking
+    if (!s.toCall && d.action === 'check' && Math.random() < 0.6) d.line = ''; const speaking = this.voice.say(d.line, d.mood); // he finds the words while he is still thinking
     // Hard choices take longer. Real reasoning time counts towards the pause.
     const gap = Math.abs((d.weak * s.odds.bluff + (100 - d.weak) * s.odds.value) / 100 - s.toCall / (s.pot + s.toCall || 1)); const pause = (h.street === 0 && !pressed ? 1100 : 1500) + (s.toCall ? Math.max(0, 0.3 - gap) * 5000 : 0) + randomInt(500) + (d.action === 'raise' ? 500 : 0) - (line ? 900 : 0);
     const left = pause - (Date.now() - (asked || began)); if (left > 0) await this.sleep(left); const clip = await speaking; if (!this.alive) throw new Error('closed');
@@ -121,5 +120,5 @@ export class Match {
     }
     this.relight();
   }
-  async speak(r) { const clip = await voice.say(r.line, r.mood); if (!this.alive) throw new Error('closed'); if (r.note) this.book.notes.push(r.note); if (r.line) { this.book.said.push(r.line); this.lastSaid = r.line; } this.send({ t: 'say', line: r.line, mood: r.mood, gesture: r.gesture, clip }); }
+  async speak(r) { const clip = await this.voice.say(r.line, r.mood); if (!this.alive) throw new Error('closed'); if (r.note) this.book.notes.push(r.note); if (r.line) { this.book.said.push(r.line); this.lastSaid = r.line; } this.send({ t: 'say', line: r.line, mood: r.mood, gesture: r.gesture, clip }); }
 }

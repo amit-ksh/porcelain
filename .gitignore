@@ -3,3 +3,6 @@ node_modules/
 .models/
 *.log
 captures/
+cloud/dist/
+.wrangler/
+.dev.vars

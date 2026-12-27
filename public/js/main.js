@@ -10,9 +10,9 @@ const view = (v, html) => { document.body.dataset.view = v; app.innerHTML = html
 
 function connect() {
   return new Promise((ok) => {
-    ws = new WebSocket(`ws://${location.host}/table`); ws.binaryType = 'arraybuffer';
+    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/table`); ws.binaryType = 'arraybuffer';
     ws.onmessage = ({ data }) => { if (typeof data !== 'string') { stage.setFace(new Float32Array(data)); S.faceAt = performance.now(); return; } const m = JSON.parse(data); if (m.t === 'hello') { S.key = m; ok(); } on[m.t]?.(m); };
-    ws.onclose = () => { if (S.taken) return; cam.close(); view('title', card('The table is closed', 'The local server stopped. Start it again with <code>npm start</code>, then reload this page.', '<button class="main" data-go="reload">Reload</button>')); };
+    ws.onclose = () => { if (S.taken) return; cam.close(); if (S.key.online) return view('title', card('The table is closed', 'You were away for a while, or the connection dropped. Sit down again for a new game.', '<button class="main" data-go="reload">New game</button>')); view('title', card('The table is closed', 'The local server stopped. Start it again with <code>npm start</code>, then reload this page.', '<button class="main" data-go="reload">Reload</button>')); };
   });
 }
 const card = (h, p, b) => `<section class="sheet narrow"><h2>${h}</h2><p>${p}</p><div class="row">${b}</div></section>`;
@@ -27,6 +27,7 @@ function title() {
   document.body.classList.remove('finale');
   S.xray = false; stage.inset = 0; document.body.style.setProperty('--inset', '0px'); stage.resize(); stage.setBusy(false);
   stage.view = 'title'; stage.mend(); stage.selfBox = null;
+  if (S.key.online) return view('title', `<main class="title"><h1>Porcelain</h1><p class="lede">Heads-up poker against a man in a porcelain mask.</p><p>At this online table Ambrose can’t see you. He plays the cards and your betting. On your own computer, he also reads your face and pulse through your webcam.</p><div class="row"><button class="main" data-go="unseen">Play now</button><a class="quiet" href="https://github.com/amit-ksh/porcelain#play-it" target="_blank" rel="noopener">Play with your pulse</a></div><p class="fine">No camera, no sign-up. Fireworks AI receives the cards and the betting, and nothing that identifies you.</p></main>`);
   view('title', `<main class="title"><h1>Porcelain</h1><p class="lede">Heads-up poker against a man who can see your pulse.</p><p>Ambrose watches your real face and heartbeat through your webcam, and plays accordingly. Take all of his chips without giving yourself away.</p><div class="row"><button class="main" data-go="consent">Sit down</button><button class="quiet" data-go="unseen">Play without a camera</button></div>${S.key.presage ? '' : '<p class="warn">No Presage key found, so he cannot see you yet. Add PRESAGE_API_KEY to .env and restart.</p>'}${S.key.fireworks ? '' : '<p class="warn">No Fireworks key found, so he plays on simple instinct. Add FIREWORKS_API_KEY to .env and restart.</p>'}</main>`);
 }
 function consent() {

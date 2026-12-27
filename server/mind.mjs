@@ -14,7 +14,11 @@ export const hasKey = () => !!(process.env.FIREWORKS_API_KEY || '').trim();
 export const GESTURES = ['stare', 'lean_in', 'lean_back', 'tilt_head', 'tap_fingers', 'look_at_cards', 'look_at_chips', 'nod', 'shake_head', 'chuckle', 'sigh'];
 export const MOODS = ['calm', 'amused', 'curious', 'suspicious', 'irritated', 'rattled', 'cold', 'pleased'];
 
+// The hosted table puts a daily limit here. At home there is none.
+export const gate = { allow: async () => true };
+
 async function ask({ model, system, user, effort, max, ms, temperature = 0.7 }) {
+  if (!(await gate.allow())) throw new Error('daily limit reached');
   const t0 = Date.now(); const res = await fetch(`${BASE}/chat/completions`, {
     method: 'POST', signal: AbortSignal.timeout(ms), headers: { authorization: `Bearer ${process.env.FIREWORKS_API_KEY.trim()}`, 'content-type': 'application/json' },
     body: JSON.stringify({ model, temperature, max_tokens: max, reasoning_effort: effort, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
